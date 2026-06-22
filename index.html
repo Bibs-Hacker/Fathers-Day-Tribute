@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Father's Day, Daniel Ochieng'!</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for Pro Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #090d16;
+            overflow-x: hidden;
+        }
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); opacity: 0.15; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 8s infinite ease-in-out;
+        }
+        .fade-out-custom {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen relative selection:bg-amber-500 selection:text-slate-900">
+
+    <!-- Ambient Background Lighting -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute -top-40 -right-40 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="absolute top-1/3 -left-40 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 2s;"></div>
+        <div class="absolute -bottom-40 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- ================= STAGE 1 & 2: SPLASH SCREEN & ACTION BUTTON ================= -->
+    <div id="splash-screen" class="fixed inset-0 bg-slate-950 z-50 flex flex-col justify-center items-center px-4 transition-all duration-1000">
+        <div class="text-center space-y-8 max-w-md w-full">
+            
+            <!-- Icon Core -->
+            <div id="splash-logo" class="relative inline-block transition-all duration-700">
+                <div class="absolute inset-0 bg-amber-500 rounded-2xl blur-xl opacity-40 animate-pulse"></div>
+                <div class="relative bg-gradient-to-tr from-amber-500 to-orange-600 w-20 h-20 rounded-2xl flex items-center justify-center shadow-2xl shadow-orange-500/20 transform rotate-6">
+                    <i class="fa-solid fa-code-branch text-3xl text-white"></i>
+                </div>
+            </div>
+            
+            <!-- Status Information -->
+            <div class="space-y-2">
+                <p id="system-tag" class="text-amber-500 font-mono tracking-widest text-xs uppercase">Initializing Pipeline...</p>
+                <h1 id="splash-title" class="text-2xl md:text-3xl font-extrabold tracking-tight text-white transition-all duration-500">
+                    Compiling Father's Day Protocol
+                </h1>
+            </div>
+
+            <!-- Custom 5-Second Linear Progress Bar Container -->
+            <div id="progress-container" class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800/80 relative">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 w-0 transition-all linear duration-300"></div>
+            </div>
+            
+            <p id="loading-status" class="text-xs text-slate-400 font-mono h-4">Awaiting security handshake...</p>
+
+            <!-- HIDDEN ACTION BUTTON (Revealed after 5 seconds) -->
+            <div id="action-layer" class="opacity-0 max-h-0 overflow-hidden transition-all duration-1000 scale-95 pointer-events-none">
+                <button id="btn-unlock" class="relative group px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl font-bold text-slate-950 tracking-wide shadow-xl shadow-orange-500/20 hover:shadow-orange-500/40 transform hover:-translate-y-1 active:translate-y-0 transition-all duration-300 pointer-events-auto cursor-pointer">
+                    <span class="absolute inset-0 w-full h-full rounded-xl bg-white/20 scale-0 group-hover:scale-100 transition-transform duration-500 rounded-xl"></span>
+                    <span class="flex items-center gap-3 text-base">
+                        Access Inside <i class="fa-solid fa-arrow-right animate-bounce-horizontal"></i>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= STAGE 3: CINEMATIC COUNTDOWN SCREEN ================= -->
+    <div id="countdown-screen" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-40 flex flex-col justify-center items-center opacity-0 pointer-events-none transition-opacity duration-500 hidden">
+        <div class="text-center">
+            <h1 id="countdown-number" class="text-8xl md:text-9xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-slate-400 scale-50 transition-transform duration-300">
+                3
+            </h1>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP SYSTEM ================= -->
+    <main id="main-content" class="relative z-10 max-w-5xl mx-auto px-4 py-12 opacity-0 transition-opacity duration-1000 hidden">
+        
+        <!-- Header -->
+        <header class="text-center space-y-4 mb-16 relative">
+            <div class="inline-flex items-center gap-2 bg-slate-900/80 border border-slate-800/80 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-semibold text-amber-400 tracking-wide mb-2">
+                <i class="fa-solid fa-crown"></i> PRIMARY CONFIGURATION: THE GOAT
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-500 bg-clip-text text-transparent">
+                Happy Father's Day
+            </h1>
+            <p class="cursive text-4xl md:text-5xl text-amber-400 drop-shadow-md">
+                To the ultimate foundation, Daniel Ochieng'
+            </p>
+        </header>
+
+        <!-- Main Content Dashboard Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            
+            <!-- Side Blueprint Metrics -->
+            <div class="bg-slate-900/50 border border-slate-800/60 backdrop-blur-xl rounded-3xl p-6 flex flex-col justify-between shadow-xl">
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div class="w-12 h-12 bg-slate-800 rounded-xl flex items-center justify-center border border-slate-700/50">
+                            <i class="fa-solid fa-server text-amber-500 text-lg"></i>
+                        </div>
+                        <span class="text-xs font-mono text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">System: Active</span>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="text-xs font-mono uppercase tracking-wider text-slate-500">Target Profile</h3>
+                            <h2 class="text-2xl font-bold text-white mt-0.5">Daniel Ochieng'</h2>
+                        </div>
+                        
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                                <span class="text-slate-400"><i class="fa-solid fa-brain mr-2 text-xs"></i> Wisdom Index</span>
+                                <span class="text-emerald-400 font-mono font-bold">100% (Max)</span>
+                            </div>
+                            <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                                <span class="text-slate-400"><i class="fa-solid fa-shield text-xs mr-2"></i> Protection Layout</span>
+                                <span class="text-emerald-400 font-mono font-bold">Infinite</span>
+                            </div>
+                            <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                                <span class="text-slate-400"><i class="fa-solid fa-heart-pulse text-xs mr-2"></i> Legacy Status</span>
+                                <span class="text-amber-400 font-mono font-bold">Legendary</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 mt-6 text-xs text-slate-400 space-y-2">
+                    <p class="font-mono text-amber-500/80">// Developer Logs:</p>
+                    <p class="italic">"No bug tracker can map your impact, and no algorithm can measure your depth. You are the structural blueprint of everything great."</p>
+                </div>
+            </div>
+
+            <!-- Deep Inspirational / Motivational & Fun Letter -->
+            <div class="md:col-span-2 bg-gradient-to-b from-slate-900/80 to-slate-950/80 border border-slate-800/80 backdrop-blur-xl rounded-3xl p-8 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute -top-10 -right-10 text-slate-900/30 pointer-events-none">
+                    <i class="fa-solid fa-quote-right text-9xl text-slate-800/20"></i>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/10 to-amber-500/10 text-amber-400 text-xs font-mono px-3 py-1 rounded-md border border-amber-500/20">
+                        <i class="fa-solid fa-feather-pointed"></i> Direct Transmission From Mercy Merab
+                    </div>
+                    
+                    <!-- Long Letter Content -->
+                    <div class="space-y-4 text-slate-300 leading-relaxed text-base font-light">
+                        <p class="text-lg font-normal text-white">Dad,</p>
+                        <p>
+                            They say that a daughter's first hero is her father, but you managed to take that standard and upgrade it completely. Looking back at everything, I realize that your strength wasn't just in the big, monumental decisions you made to protect and anchor this family—it was sewn silently into your endless patience, your unshakeable wisdom, and the quiet sacrifices you constantly made to make sure our paths were clear and bright. 
+                        </p>
+                        <p>
+                            You taught me to approach the world with my chin up and a brave heart. Whenever things felt complicated or overwhelming, your grounding perspective was like a rock-solid foundation. You didn’t just teach me how to live; you showed me through your resilience, your work ethic, and your brilliant mind what an exceptional life looks like. 
+                        </p>
+                        <p class="italic border-l-2 border-amber-500/40 pl-4 text-slate-400 my-4">
+                            And on a funnier note—let’s face it, if my life was a software platform, you’d be the ultimate system architect. Your patience with me when I was figuring things out definitely deserves an honorary tech medal. Thanks for never executing a force-shutdown on my big dreams!
+                        </p>
+                        <p>
+                            Today, I want you to remember that the hard work you’ve poured into us isn't going unnoticed. It’s living, breathing, and thriving right now. I carry your lessons, your laughter, and your principles into every room I walk into. You are my constant reminder to dream bigger and build stronger.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sign-Off Element -->
+                <div class="pt-8 border-t border-slate-800/60 mt-8 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center font-extrabold text-slate-900 text-lg shadow-lg">
+                            MM
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-white">With all my love, respect, and pride,</h4>
+                            <p class="text-xs text-amber-400 font-mono">Your Daughter, Mercy Merab</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-heart text-2xl text-red-500/80 animate-pulse"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Footer (Clean, Explicit, out of the way) -->
+        <footer class="text-center space-y-4 border-t border-slate-900/80 pt-12 pb-6">
+            <div class="flex justify-center items-center gap-4 text-slate-600 text-sm">
+                <span>&lt;/div&gt;</span>
+                <i class="fa-solid fa-circle text-[6px]"></i>
+                <span>Designed & Programmed by Dev Brian & Dev Merab</span>
+                <i class="fa-solid fa-circle text-[6px]"></i>
+                <span>&lt;footer&gt;</span>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- ================= SYSTEM SCRIPTS ================= -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const progressBar = document.getElementById("progress-bar");
+            const loadingStatus = document.getElementById("loading-status");
+            const systemTag = document.getElementById("system-tag");
+            const splashTitle = document.getElementById("splash-title");
+            const progressContainer = document.getElementById("progress-container");
+            const actionLayer = document.getElementById("action-layer");
+            
+            const btnUnlock = document.getElementById("btn-unlock");
+            const countdownScreen = document.getElementById("countdown-screen");
+            const countdownNumber = document.getElementById("countdown-number");
+            
+            const splashScreen = document.getElementById("splash-screen");
+            const mainContent = document.getElementById("main-content");
+
+            // Chronological Loading logs
+            const logs = [
+                "Locating profile dataset...",
+                "Loading family security tokens...",
+                "Compiling Mercy Merab's personal configurations...",
+                "Validating legendary status credentials...",
+                "Optimizing dynamic emotion rendering algorithms...",
+                "Compilation complete. Payload ready for execution."
+            ];
+
+            let progress = 0;
+            let logIndex = 0;
+            const duration = 5000; // Exact 5 seconds
+            const intervalTime = 100;
+            const step = (100 / (duration / intervalTime));
+
+            // Start 5-Second compilation loader
+            const loadTimer = setInterval(() => {
+                progress += step;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(loadTimer);
+                    
+                    // Transition loading layout to Action State
+                    setTimeout(() => {
+                        systemTag.textContent = "Status: Execution Acknowledged";
+                        systemTag.className = "text-emerald-400 font-mono tracking-widest text-xs uppercase animate-pulse";
+                        splashTitle.innerHTML = "System Prepared for <span class='text-amber-400'>Daniel Ochieng'</span>";
+                        loadingStatus.textContent = "";
+                        progressContainer.classList.add("hidden");
+                        
+                        // Display beautiful interaction button
+                        actionLayer.classList.remove("opacity-0", "max-h-0", "scale-95", "pointer-events-none");
+                        actionLayer.classList.add("opacity-100", "max-h-20", "scale-100");
+                    }, 300);
+                }
+
+                progressBar.style.width = `${progress}%`;
+                
+                // Map log lines over time indices
+                const currentLogTarget = Math.floor((progress / 100) * logs.length);
+                if (currentLogTarget > logIndex && logIndex < logs.length - 1) {
+                    logIndex = currentLogTarget;
+                    loadingStatus.textContent = logs[logIndex];
+                }
+            }, intervalTime);
+
+            // Unlock Mechanism & Countdown Chain Animation
+            btnUnlock.addEventListener("click", () => {
+                // Fade out Splash
+                splashScreen.classList.add("fade-out-custom");
+                
+                setTimeout(() => {
+                    splashScreen.classList.add("hidden");
+                    
+                    // Start Countdown sequence
+                    countdownScreen.classList.remove("hidden");
+                    countdownScreen.classList.remove("opacity-0");
+                    countdownScreen.classList.add("opacity-100");
+                    
+                    runCountdown();
+                }, 800);
+            });
+
+            function runCountdown() {
+                let currentCount = 3;
+                
+                const triggerNumberAnimation = (val) => {
+                    countdownNumber.textContent = val;
+                    countdownNumber.classList.remove("scale-50");
+                    countdownNumber.classList.add("scale-110");
+                    setTimeout(() => {
+                        countdownNumber.classList.remove("scale-110");
+                        countdownNumber.classList.add("scale-50");
+                    }, 700);
+                };
+
+                triggerNumberAnimation(currentCount);
+
+                const countInterval = setInterval(() => {
+                    currentCount--;
+                    if (currentCount === 0) {
+                        clearInterval(countInterval);
+                        countdownNumber.innerHTML = "Here we go! <i class='fa-solid fa-bolt text-amber-400 ml-2'></i>";
+                        countdownNumber.classList.remove("scale-50");
+                        countdownNumber.classList.add("scale-100");
+                        
+                        // Fire full blast confetti immediately on "Here we go!"
+                        fireEpicConfetti();
+
+                        // Transition to the main letter dashboard
+                        setTimeout(() => {
+                            countdownScreen.classList.add("fade-out-custom");
+                            mainContent.classList.remove("hidden");
+                            
+                            setTimeout(() => {
+                                countdownScreen.classList.add("hidden");
+                                mainContent.classList.remove("opacity-0");
+                                mainContent.classList.add("opacity-100");
+                            }, 400);
+
+                        }, 1200);
+                    } else {
+                        triggerNumberAnimation(currentCount);
+                    }
+                }, 1000);
+            }
+
+            function fireEpicConfetti() {
+                const duration = 3 * 1000;
+                const end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0, y: 0.8 },
+                        colors: ['#f59e0b', '#f97316', '#3b82f6', '#10b981', '#ef4444']
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1, y: 0.8 },
+                        colors: ['#f59e0b', '#f97316', '#3b82f6', '#10b981', '#ef4444']
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+            }
+        });
+    </script>
+</body>
+</html>
